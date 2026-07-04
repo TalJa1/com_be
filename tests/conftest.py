@@ -3,10 +3,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
+from app.core.security import create_access_token
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import app
-from app.models import Product
+from app.models import Product, User
 
 
 @pytest_asyncio.fixture
@@ -77,8 +78,11 @@ async def seeded_products(db_session_factory):
     return products
 
 
-async def login(client: AsyncClient, name: str = "Tài Trần", email: str = "taitan1825@gmail.com") -> dict:
-    resp = await client.post("/api/auth/login", json={"name": name, "email": email})
-    assert resp.status_code == 200, resp.text
-    token = resp.json()["accessToken"]
-    return {"Authorization": f"Bearer {token}"}
+async def login(db_session_factory, name: str = "Tài Trần", email: str = "taitan1825@gmail.com") -> dict:
+    """Create a user directly and mint a JWT, skipping Google verification."""
+    async with db_session_factory() as session:
+        user = User(name=name, email=email, provider="google")
+        session.add(user)
+        await session.commit()
+        user_id = user.id
+    return {"Authorization": f"Bearer {create_access_token(user_id)}"}

@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expires_minutes: int = 60 * 24 * 7
+    # OAuth client ID from Google Cloud Console; when set, tokens are
+    # rejected unless they were issued for this app.
+    google_client_id: str | None = None
     cors_origins: list[str] = ["http://localhost:5173"]
 
     @property

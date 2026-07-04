@@ -1,12 +1,10 @@
-from pydantic import EmailStr
-
 from app.schemas.base import CamelModel
 from app.schemas.order import OrderOut
 
 
-class LoginRequest(CamelModel):
-    name: str
-    email: EmailStr
+class GoogleLoginRequest(CamelModel):
+    # The ID token (JWT) returned by Google Identity Services on the frontend.
+    credential: str
 
 
 class UserOut(CamelModel):

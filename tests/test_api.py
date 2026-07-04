@@ -33,8 +33,8 @@ async def test_list_products(client, seeded_products):
     assert resp.status_code == 404
 
 
-async def test_create_order_decrements_stock(client, seeded_products):
-    headers = await login(client)
+async def test_create_order_decrements_stock(client, seeded_products, db_session_factory):
+    headers = await login(db_session_factory)
 
     resp = await client.post(
         "/api/orders",
@@ -59,8 +59,8 @@ async def test_create_order_decrements_stock(client, seeded_products):
     assert resp.json() == {"total": order["total"]}
 
 
-async def test_create_order_insufficient_stock(client, seeded_products):
-    headers = await login(client)
+async def test_create_order_insufficient_stock(client, seeded_products, db_session_factory):
+    headers = await login(db_session_factory)
 
     resp = await client.post(
         "/api/orders",
