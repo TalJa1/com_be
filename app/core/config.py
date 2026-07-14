@@ -14,7 +14,13 @@ class Settings(BaseSettings):
     # OAuth client ID from Google Cloud Console; when set, tokens are
     # rejected unless they were issued for this app.
     google_client_id: str | None = None
-    cors_origins: list[str] = ["http://localhost:5173"]
+    firebase_credentials_path: str | None = None
+    firebase_project_id: str | None = None
+    cors_origins: list[str]
+
+    cloudinary_cloud_name: str | None = None
+    cloudinary_api_key: str | None = None
+    cloudinary_api_secret: str | None = None
 
     @property
     def async_database_url(self) -> str:
@@ -23,6 +29,9 @@ class Settings(BaseSettings):
         asyncpg rejects libpq-only query params (sslmode, channel_binding);
         strip them here — SSL is passed via connect_args instead.
         """
+        if self.database_url.startswith("sqlite"):
+            return self.database_url
+
         scheme, netloc, path, query, fragment = urlsplit(self.database_url)
         if scheme == "postgresql":
             scheme = "postgresql+asyncpg"

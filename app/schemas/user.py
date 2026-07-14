@@ -2,9 +2,9 @@ from app.schemas.base import CamelModel
 from app.schemas.order import OrderOut
 
 
-class GoogleLoginRequest(CamelModel):
-    # The ID token (JWT) returned by Google Identity Services on the frontend.
-    credential: str
+class FirebaseLoginRequest(CamelModel):
+    # The ID token (JWT) returned by Firebase on the frontend.
+    id_token: str
 
 
 class UserOut(CamelModel):
@@ -12,6 +12,11 @@ class UserOut(CamelModel):
     email: str
     avatar: str | None = None
     orders: list[OrderOut] = []
+
+
+class UserUpdate(CamelModel):
+    name: str | None = None
+    avatar: str | None = None
 
 
 class TokenResponse(CamelModel):
